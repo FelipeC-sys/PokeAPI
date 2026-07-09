@@ -1,0 +1,53 @@
+<div class="container">
+  <header>
+    <h1>Pokédex</h1>
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Buscar por nombre o id (ej: pikachu)"
+      [value]="searchTerm"
+      (input)="onSearchChange($any($event.target).value)"
+    />
+  </header>
+
+  <div class="pagination" *ngIf="!searchTerm">
+    <button (click)="previousPage()" [disabled]="offset === 0 || loading">
+      ← Anterior
+    </button>
+    <span>Mostrando desde el #{{ offset + 1 }}</span>
+    <button (click)="nextPage()" [disabled]="loading">Siguiente →</button>
+  </div>
+
+  <div class="state-message" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Cargando Pokémon...</p>
+  </div>
+
+  <div class="state-message error" *ngIf="errorMessage && !loading">
+    <p>⚠️ {{ errorMessage }}</p>
+    <button (click)="retry()">Reintentar</button>
+  </div>
+
+  <div class="card-grid" *ngIf="!loading && !errorMessage">
+    <div class="card" *ngFor="let pokemon of pokemons">
+      <img [src]="pokemon.imageUrl" [alt]="pokemon.name" *ngIf="pokemon.imageUrl" />
+      <h2>{{ pokemon.name }}</h2>
+      <span class="id-badge">#{{ pokemon.id }}</span>
+
+      <div class="types">
+        <span class="type-chip" *ngFor="let type of pokemon.types">{{ type }}</span>
+      </div>
+
+      <ul class="details">
+        <li><strong>Altura:</strong> {{ pokemon.height / 10 }} m</li>
+        <li><strong>Peso:</strong> {{ pokemon.weight / 10 }} kg</li>
+        <li><strong>Exp. base:</strong> {{ pokemon.baseExperience }}</li>
+        <li><strong>Habilidades:</strong> {{ pokemon.abilities.join(', ') }}</li>
+      </ul>
+    </div>
+
+    <p *ngIf="pokemons.length === 0" class="empty-message">
+      No se encontraron resultados.
+    </p>
+  </div>
+</div>
